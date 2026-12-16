@@ -1,0 +1,36 @@
+# ROR Organizations Scraper Agent Skill
+
+> Portable SKILL.md skill for searching the Research Organization Registry (ROR) for universities, research institutes, hospitals and funders through the ROR Organizations Scraper Apify Actor, with a standard-library CLI, local filters and exact cost caps.
+
+## Install
+
+- Command: `npx skills add benthepythondev00/ror-organizations-scraper-skill --skill ror-organizations-scraper -y`
+- Skill file: https://raw.githubusercontent.com/benthepythondev00/ror-organizations-scraper-skill/main/skills/ror-organizations-scraper/SKILL.md
+- Live Actor: https://apify.com/benthepythondev/ror-organizations-scraper
+- MCP endpoint: https://mcp.apify.com/?tools=benthepythondev/ror-organizations-scraper
+
+## What it does
+
+- Inputs: `query` (keyword, default `stanford`), `maxResults` (1 to 1000, default 25 in the schema, prefill 10)
+- Returns one JSON row per organization: `ror_id`, `name`, `names`, `types`, `domains`, `links`, `country_code`, `source`, `search`
+- Source endpoint: `https://api.ror.org/organizations?query={query}&page=1` (public, keyless, 2000 requests per 5 minutes per IP, ROR data CC0 1.0)
+- One run returns at most 20 rows because the Actor reads page 1 only. Verified on 2026-12-16: `{"query":"university","maxResults":1000}` returned 20 rows in 3.1 seconds; `stanford` matched 16 organizations.
+- `name` is the first upstream `names` entry, not guaranteed the display label. The live `stanford` first row had `name` "Center on Philanthropy and Civil Society" while the `ror_display` label sat at `names[2]`. Match on `ror_id` or scan all `names`.
+- `names` is capped at 8 entries and drops type tags. `domains` can be empty (`Stanford Medicine` row had `domains: []` while links held the website and Wikipedia). `links` mixes website and Wikipedia URLs.
+- No `external_ids` in output: GRID, ISNI, Wikidata and FundRef IDs present upstream are not mapped, and neither are `status`, `established`, `admin`, detailed locations or `relationships`.
+- Whitespace-only `query` cleans to empty and returns 0 rows. A query with no matches returns an empty dataset and a successful run. Failed upstream requests also finish with an empty dataset and a warning log.
+- Input outside the schema (`maxResults` 0 or 1001) is rejected before the run starts with HTTP 400. A `maxTotalChargeUsd` below one row plus the start event ($0.00255 on Free) fails with HTTP 400 `max-items-must-be-greater-than-zero`.
+- Bundled CLI: `skills/ror-organizations-scraper/scripts/query_ror.py` (standard library only, dry run, `--country`, `--type`, `--has-domain`, `--output`)
+- Pricing: $0.0025 per row saved plus $0.00005 Actor Start on the Apify Free plan at 512 MB (lower on paid plans, to $0.002 per row on Gold and above); worst-case Free cap is `min(maxResults, 20) * $0.0025 + $0.00005` ($0.01255 for 5 rows, $0.02505 for 10, $0.05005 for 20 or more); cap each run with `maxTotalChargeUsd`
+
+## Reference
+
+- Actor inputs: https://raw.githubusercontent.com/benthepythondev00/ror-organizations-scraper-skill/main/skills/ror-organizations-scraper/references/actor-inputs.md
+- Output fields: https://raw.githubusercontent.com/benthepythondev00/ror-organizations-scraper-skill/main/skills/ror-organizations-scraper/references/output-fields.md
+- ROR API notes: https://raw.githubusercontent.com/benthepythondev00/ror-organizations-scraper-skill/main/skills/ror-organizations-scraper/references/ror-api.md
+- Real sample row: https://raw.githubusercontent.com/benthepythondev00/ror-organizations-scraper-skill/main/skills/ror-organizations-scraper/examples/real-sample-output.json
+- Repository: https://github.com/benthepythondev00/ror-organizations-scraper-skill
+
+## Attribution
+
+Built by Ben (benthepythondev on Apify): https://apify.com/benthepythondev

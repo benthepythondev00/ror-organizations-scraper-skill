@@ -1,0 +1,32 @@
+{
+  "actor": "benthepythondev/ror-organizations-scraper",
+  "actor_id": "MmwyDVVm0RFpOfflJ",
+  "name": "ror-organizations-scraper",
+  "title": "ROR Organizations Scraper - Research Organization Registry",
+  "description": "Scrape ROR organization search results: organization names, IDs, domains, locations, acronyms and external identifiers.",
+  "categories": [
+    "DEVELOPER_TOOLS",
+    "BUSINESS",
+    "AUTOMATION"
+  ],
+  "store_url": "https://apify.com/benthepythondev/ror-organizations-scraper",
+  "markdown_url": "https://apify.com/benthepythondev/ror-organizations-scraper.md",
+  "mcp_url": "https://mcp.apify.com/?tools=benthepythondev/ror-organizations-scraper",
+  "pricing_events": [
+    {
+      "event": "apify-actor-start",
+      "price_usd": 5e-05,
+      "title": "Actor Start"
+    },
+    {
+      "event": "apify-default-dataset-item",
+      "price_usd": 0.0025,
+      "title": "result"
+    }
+  ],
+  "stats": {
+    "total_runs": 149,
+    "total_users": 2
+  },
+  "generated_from": "https://api.apify.com/v2/acts/benthepythondev~ror-organizations-scraper"
+}
